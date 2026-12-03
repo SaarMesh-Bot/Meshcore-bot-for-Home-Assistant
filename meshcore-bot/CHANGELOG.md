@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.1-sm.28
+
+- Games page, Farming Idle: crops, products and seeds are shown in the bot's language (Erdbeere, Traube, Öl ...)
+  instead of the Dutch item ids - in the buy-order list, the market, the orders and the player details. The list
+  is sorted by the translated name. The ids in the database stay as they are.
+- The "Crops" / "Products" groups of that list and the "Normal selling price" hint are translated too.
+
 ## 1.5.1-sm.27
 
 - DEWarn: the help text of "Minimum DWD level" now matches the DWD feed: 2 is the simple yellow warning (frost, fog),

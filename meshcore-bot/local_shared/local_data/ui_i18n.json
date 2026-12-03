@@ -2321,6 +2321,7 @@
 "Zero-hop bonus": "Zero-hop-bonus",
 "[Channels] in config.ini": "[Channels] i config.ini",
 "__patterns": [
+["Normal selling price in the game: ([\\d.,]+) each\\.", "Normal salgspris i spillet: $1 pr. stk."],
 [
 "· (\\d+) readings in this period",
 "· $1 målinger i denne periode"
@@ -5098,6 +5099,7 @@
 "Zero-hop advert sent.": "Zero-Hop-Advert gesendet.",
 "Zero-hop bonus": "Zero-Hop-Bonus",
 "__patterns": [
+["Normal selling price in the game: ([\\d.,]+) each\\.", "Normaler Verkaufspreis im Spiel: $1 pro Stück."],
 ["in use: (\\d+)", "in Verwendung: $1"],
 ["(\\d+) / (\\d+) bytes", "$1 / $2 Bytes"],
 ["Test note sent \\((.+)\\)\\.", "Test-Meldung gesendet ($1)."],
@@ -7982,6 +7984,7 @@
 "Zero-hop bonus": "Bonus zéro saut",
 "[Channels] in config.ini": "[Channels] dans config.ini",
 "__patterns": [
+["Normal selling price in the game: ([\\d.,]+) each\\.", "Prix de vente normal dans le jeu : $1 l'unité."],
 [
 "· (\\d+) readings in this period",
 "· $1 mesures sur cette période"
@@ -10740,6 +10743,7 @@
 "Zero-hop advert sent.": "Zero-hop-advert verzonden.",
 "Zero-hop bonus": "Bonus zero-hop",
 "__patterns": [
+["Normal selling price in the game: ([\\d.,]+) each\\.", "Normale verkoopprijs in het spel: $1 per stuk."],
 [
 "· (\\d+) readings in this period",
 "· $1 metingen in deze periode"

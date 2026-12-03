@@ -478,6 +478,8 @@
         return node;
     }
     function nice(item) {
+        // names in the bot's language from the server (farm.names); the item ids themselves stay Dutch
+        if (farm && farm.names && farm.names[item]) return farm.names[item];
         if (item.indexOf('seed:') === 0) return nice(item.slice(5)) + ' seed';
         return item.charAt(0).toUpperCase() + item.slice(1);
     }
@@ -619,7 +621,7 @@
         if (!sel.options.length) {
             const groups = { crop: el('optgroup'), product: el('optgroup') };
             groups.crop.label = 'Crops'; groups.product.label = 'Products';
-            Object.keys(farm.items).forEach(function (k) {
+            Object.keys(farm.items).sort(function (a, b) { return nice(a).localeCompare(nice(b)); }).forEach(function (k) {
                 const o = el('option', nice(k)); o.value = k; groups[farm.items[k].kind].appendChild(o);
             });
             sel.append(groups.crop, groups.product);

@@ -30,7 +30,7 @@
     wrap(Number.prototype, 'toLocaleString');
   }
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, CODE: 1, PRE: 1, NOSCRIPT: 1, CANVAS: 1, SVG: 1 };
-  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'data-bs-original-title', 'data-bs-title', 'data-bs-content'];
+  var ATTRS = ['label', 'placeholder', 'title', 'aria-label', 'alt', 'data-bs-original-title', 'data-bs-title', 'data-bs-content'];
 
   function lookup(text) {
     if (!text) return null;

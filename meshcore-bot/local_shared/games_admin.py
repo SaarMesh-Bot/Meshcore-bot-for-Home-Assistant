@@ -151,6 +151,36 @@ def _farm_game(db_manager: Any, config: Any) -> Any:
     return FarmGame(db_manager)
 
 
+def farm_names(config: Any) -> dict:
+    """Display names of the Farming Idle goods in the bot's language (commands.farm.crop/product/seed_item of our
+    translation catalogue), keyed like the game's items: crop and product ids and "seed:<crop>". The ids stay Dutch
+    (they are stored in the database); only the page shows them translated. English, then the id, as fallback."""
+    from pathlib import Path
+    from .farm_game import CROPS, PRODUCTS
+    try:
+        lang = (config.get("Localization", "language", fallback="en") or "en").strip().lower()
+        base = Path(config.get("Localization", "local_translation_path", fallback="") or "/opt/meshcore-bot/local/translations")
+    except Exception:
+        lang, base = "en", Path("/opt/meshcore-bot/local/translations")
+    farm: dict = {}
+    for code in dict.fromkeys((lang, lang[:2], "en")):
+        try:
+            farm = json.loads((base / f"{code}.json").read_text(encoding="utf-8"))["commands"]["farm"]
+            break
+        except Exception:
+            continue
+    crops, products = farm.get("crop") or {}, farm.get("product") or {}
+    names = {c: crops.get(c) or c.capitalize() for c in CROPS}
+    names.update({pr: products.get(pr) or pr.capitalize() for pr in PRODUCTS})
+    template = farm.get("seed_item") or "{n} {crop} seed"
+    for c in CROPS:
+        try:
+            names[f"seed:{c}"] = " ".join(template.format(n="", crop=names[c]).split())
+        except Exception:
+            names[f"seed:{c}"] = names[c] + " seed"
+    return names
+
+
 def farm_overview(db_manager: Any, config: Any, logger: Optional[logging.Logger] = None) -> dict:
     """The Farming Idle tab: every player (fields, workshop, barn, today's task, offers), the market and the market's buy
     orders. Bots are left out; public keys are not sent to the browser."""
@@ -159,6 +189,10 @@ def farm_overview(db_manager: Any, config: Any, logger: Optional[logging.Logger]
     data["players"] = [p for p in data["players"] if not is_bot_name(bot, p["name"])]
     for p in data["players"]:
         p.pop("key", None)
+    try:
+        data["names"] = farm_names(config)
+    except Exception as e:
+        bot.logger.warning(f"farm names: {e}")
     data["generated_at"] = int(time.time())
     return data
 
