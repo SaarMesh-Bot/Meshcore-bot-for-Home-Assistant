@@ -396,7 +396,7 @@ def build(opts: dict, data_dir: str) -> configparser.ConfigParser:
     # Off. Default area: the Saarland (state SL, its six districts).
     cfg["DEWarn"] = {"enabled": "false", "channel": "#warnings", "states": "SL",
                      "districts": "10041,10042,10043,10044,10045,10046", "min_level": "2", "max_dwd": "6",
-                     "all_clear": "true", "poll_seconds": "300"}
+                     "all_clear": "true", "poll_seconds": "300", "dwd": "true"}
     # PegelAlarm: flood stages of one gauge in a channel, only rises and an all-clear (modules/de_pegel.py). Off.
     cfg["PegelAlarm"] = {"enabled": "false", "channel": "#warnings", "station": "saar",
                          "thresholds": "280:Meldehöhe 1, 320:Warnstufe 1, 350:Meldehöhe 2, "

@@ -356,7 +356,7 @@ def merge(dwd: list, nina: list, max_dwd: int = 6, max_nina: int = 8) -> list:
 
 # ---------------------------------------------------------------- settings (card DEWarn)
 DEFAULTS = {"channel": "#warnings", "states": "SL", "districts": ",".join(SAARLAND_ARS), "min_level": "2",
-            "max_dwd": "6", "all_clear": "true", "poll_seconds": "300"}
+            "max_dwd": "6", "all_clear": "true", "poll_seconds": "300", "dwd": "true"}
 
 
 def parse_districts(text: str) -> dict:
@@ -402,6 +402,7 @@ def settings(cfg: Any, section: str = "DEWarn") -> dict:
     return {"channels": channels or [DEFAULTS["channel"]], "states": states, "districts": districts,
             "tokens": sorted(tokens), "min_level": num("min_level", 1, 4), "max_dwd": num("max_dwd", 1, 20),
             "all_clear": get("all_clear").lower() in ("1", "true", "yes", "on"),
+            "dwd": get("dwd").lower() in ("1", "true", "yes", "on"),
             "poll_seconds": num("poll_seconds", 120, 1800)}
 
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1-sm.29
+
+- DEWarn: new switch "DWD weather warnings" (default on). Off = only NINA warnings (civil protection, drinking water,
+  police ...) are posted; DWD weather warnings and NINA's copies of them are skipped, and they no longer trigger the
+  pointer in the pointer channels.
+
 ## 1.5.1-sm.28
 
 - Games page, Farming Idle: crops, products and seeds are shown in the bot's language (Erdbeere, Traube, Öl ...)

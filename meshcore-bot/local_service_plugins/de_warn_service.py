@@ -29,6 +29,9 @@ class DEWarnService(BaseServicePlugin):
     description = "New DWD weather warnings and NINA warnings (Germany) in a channel, with all-clears"
 
     settings_schema = [
+        {"key": "dwd", "label": "DWD weather warnings", "type": "bool", "default": True,
+         "help": "Off = only NINA warnings (civil protection, drinking water, police ...); DWD weather warnings and "
+                 "NINA's copies of them are not posted."},
         {"key": "channel", "label": "Channels", "type": "str", "default": "#warnings",
          "help": "Where the warnings go; several comma-separated, e.g. #warnings, #saarland."},
         {"key": "states", "label": "Federal states (DWD)", "type": "str", "default": "SL",
@@ -115,8 +118,10 @@ class DEWarnService(BaseServicePlugin):
     async def fetch(self, now_dt) -> tuple:
         """(dwd_items or None, nina_items, cancels, nina_ok)."""
         from .. import de_fetch, de_warn as W
-        dwd_data = await de_fetch.dwd(now_dt)
         nina, cancels, reached = await de_fetch.nina(self.s["districts"], now_dt, self.s["tokens"])
+        if not self.s["dwd"]:
+            return [], nina, cancels, reached == len(self.s["districts"])
+        dwd_data = await de_fetch.dwd(now_dt)
         dwd = W.dwd_items(dwd_data, self.s["states"], now_dt, self.s["min_level"]) if dwd_data is not None else None
         return dwd, nina, cancels, reached == len(self.s["districts"])
 
@@ -133,6 +138,10 @@ class DEWarnService(BaseServicePlugin):
             self.last_error = "unreachable"
             return 0
         self.last_error = ""
+        if not self.s["dwd"]:
+            # DWD switched off: no weather warnings at all, also not NINA's copies of them
+            dwd = []
+            nina = [n for n in nina if not n.get("is_dwd")]
 
         seen = {k: float(v) for k, v in self._meta(SEEN_KEY, {}).items()}
         cleared = {k: float(v) for k, v in self._meta(CLEARED_KEY, {}).items() if now - float(v) < FORGET_S}

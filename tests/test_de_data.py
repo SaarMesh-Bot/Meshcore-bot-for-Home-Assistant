@@ -244,6 +244,17 @@ async def main():
     check([c for c, _ in ps][4:] == ["#warnings", "Public", "#saarland"], f"nach einer Stunde wieder: {[c for c, _ in ps]}")
     bq = make_bot(DEWarn={"enabled": "true"})
     check(DS.DEWarnService(bq).pointer_channels == [], "ohne Einstellung kein Hinweis")
+    # DWD switched off (SaarMesh fork 1.5.1-sm.29): only NINA, no DWD lines, no NINA copies of DWD, no pointer for them
+    check(DS.DEWarnService(bq).s["dwd"] is True, "DWD standardmäßig an")
+    bo = make_bot(DEWarn={"enabled": "true", "dwd": "false", "pointer_channels": "Public"})
+    so = DS.DEWarnService(bo)
+    dwd_copy = dict(gas, key="nina::st. wendel::glätte::x", text="🟧 St. Wendel · Glätte", is_dwd=True)
+    await so.tick(now=ts, fetched=([], [], [], True))
+    await so.tick(now=ts + 300, fetched=(new_dwd, [dwd_copy], [], True))
+    check(bo.command_manager.sent == [], f"DWD aus: kein Wetter, kein Hinweis: {bo.command_manager.sent}")
+    await so.tick(now=ts + 600, fetched=(new_dwd, [dwd_copy, gas], [], True))
+    check([c for c, _ in bo.command_manager.sent] == ["#warnings", "Public"] and "Gefahrstoff" in bo.command_manager.sent[0][1]
+          and "Orkan" not in bo.command_manager.sent[0][1], f"DWD aus: NINA kommt weiter: {bo.command_manager.sent}")
 
     # Pegel alarm
     pb = make_bot(PegelAlarm={"enabled": "true", "channel": "#warnings"})

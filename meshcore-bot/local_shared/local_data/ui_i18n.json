@@ -1,5 +1,7 @@
 {
 "da": {
+"DWD weather warnings": "DWD-vejrvarsler",
+"Off = only NINA warnings (civil protection, drinking water, police ...); DWD weather warnings and NINA's copies of them are not posted.": "Fra = kun NINA-varsler (befolkningsbeskyttelse, drikkevand, politi …); DWD-vejrvarsler og deres kopier i NINA sendes ikke.",
 "Newcomer": "Nybegynder",
 "Listener": "Lytter",
 "Chatter": "Snakkehoved",
@@ -2778,6 +2780,8 @@
 "name missing or too long": "navn mangler eller er for langt"
 },
 "de": {
+"DWD weather warnings": "DWD-Wetterwarnungen",
+"Off = only NINA warnings (civil protection, drinking water, police ...); DWD weather warnings and NINA's copies of them are not posted.": "Aus = nur NINA-Warnungen (Bevölkerungsschutz, Trinkwasser, Polizei …); DWD-Wetterwarnungen und deren Kopien in NINA werden nicht gepostet.",
 "Minimum DWD level": "DWD-Mindeststufe",
 "Levels as in the DWD feed: 1 = also pre-information, 2 = simple warnings, yellow, e.g. frost or fog (default), 3 = from 'markant' (orange), 4 = severe weather (Unwetter, red) and up, 5 = extreme only.": "Stufen wie im DWD-Feed: 1 = auch Vorabinformationen, 2 = einfache gelbe Warnungen, z. B. Frost oder Nebel (Standard), 3 = ab markant (orange), 4 = ab Unwetter (rot), 5 = nur extreme Unwetter.",
 "Newcomer": "Neuling",
@@ -5659,6 +5663,8 @@
 "Replace all templates with the standard templates? Your own texts are lost (after Save).": "Alle Bausteine durch die Standardbausteine ersetzen? Eigene Texte gehen (nach dem Speichern) verloren."
 },
 "fr": {
+"DWD weather warnings": "Alertes météo DWD",
+"Off = only NINA warnings (civil protection, drinking water, police ...); DWD weather warnings and NINA's copies of them are not posted.": "Désactivé = seulement les alertes NINA (protection civile, eau potable, police …) ; les alertes météo DWD et leurs copies dans NINA ne sont pas publiées.",
 "Newcomer": "Nouveau",
 "Listener": "Auditeur",
 "Chatter": "Bavard",
@@ -8442,6 +8448,8 @@
 "name missing or too long": "nom manquant ou trop long"
 },
 "nl": {
+"DWD weather warnings": "DWD-weerwaarschuwingen",
+"Off = only NINA warnings (civil protection, drinking water, police ...); DWD weather warnings and NINA's copies of them are not posted.": "Uit = alleen NINA-waarschuwingen (bevolkingsbescherming, drinkwater, politie …); DWD-weerwaarschuwingen en hun kopieën in NINA worden niet geplaatst.",
 "Newcomer": "Nieuwkomer",
 "Listener": "Luisteraar",
 "Chatter": "Babbelaar",
