@@ -75,17 +75,18 @@ CROP_ALIASES = {
     "cacao": ("cocoa", "kakao"),
 }
 PRODUCT_ALIASES = {
-    "soep": ("tomatensoep", "soup", "suppe", "soupe"),
+    "soep": ("tomatensoep", "soup", "suppe", "soupe", "tomatensuppe", "tomatsuppe"),
     "pasta": ("pastasaus", "nudeln", "pâtes", "pates"),
-    "jam": ("confiture", "marmelade", "konfitüre"),
-    "lantaarn": ("lantern", "jackolantern", "jack-o-lantern", "laterne", "lanterne"),
+    "jam": ("confiture", "marmelade", "konfitüre", "syltetøj"),
+    "lantaarn": ("lantern", "jackolantern", "jack-o-lantern", "laterne", "lanterne", "kürbislaterne", "kurbislaterne",
+                 "kuerbislaterne", "græskarlygte"),
     "joint": ("joints",),
     "wijn": ("wine", "wein", "vin"),
     "olie": ("oil", "öl", "ol", "huile"),
-    "taart": ("appeltaart", "pie", "kuchen", "tarte"),
-    "bier": ("beer", "bière", "biere"),
+    "taart": ("appeltaart", "pie", "kuchen", "tarte", "apfelkuchen", "applepie", "æbletærte"),
+    "bier": ("beer", "bière", "biere", "øl"),
     "espresso": ("expresso",),
-    "chocolade": ("chocolate", "schokolade", "chocolat"),
+    "chocolade": ("chocolate", "schokolade", "chocolat", "chokolade"),
 }
 UPGRADE_WORDS = {
     "veld": ("veld", "field", "feld", "champ"),
@@ -156,22 +157,38 @@ def grow_seconds(crop: str, kas: int) -> int:
     return int(CROPS[crop]["hours"] * 3600 * (1 - 0.1 * kas))
 
 
-def _match(word: str, table: dict) -> Optional[str]:
-    w = (word or "").strip().lower()
+def _norm(word: str) -> str:
+    return (word or "").strip().lower().replace("'", "").replace("’", "")
+
+
+def _match(word: str, table: dict, shown_name: Optional[Callable] = None) -> Optional[str]:
+    w = _norm(word)
     if not w:
         return None
     for key, aliases in table.items():
         if w == key or w in aliases:
             return key
+    # The name the bot shows in its own language is always accepted too (e.g. "Kürbislaterne"),
+    # so a name from the help text can never be refused.
+    if shown_name is not None:
+        for key in table:
+            try:
+                shown = shown_name(key)
+            except Exception:
+                continue
+            if isinstance(shown, str) and shown and _norm(shown) == w:
+                return key
     return None
 
 
-def find_crop(word: str) -> Optional[str]:
-    return _match(word, {k: CROP_ALIASES.get(k, ()) for k in CROPS})
+def find_crop(word: str, translate: Optional[Callable] = None) -> Optional[str]:
+    names = (lambda k: translate(f"commands.farm.crop.{k}")) if translate else None
+    return _match(word, {k: CROP_ALIASES.get(k, ()) for k in CROPS}, names)
 
 
-def find_product(word: str) -> Optional[str]:
-    return _match(word, {k: PRODUCT_ALIASES.get(k, ()) for k in PRODUCTS})
+def find_product(word: str, translate: Optional[Callable] = None) -> Optional[str]:
+    names = (lambda k: translate(f"commands.farm.product.{k}")) if translate else None
+    return _match(word, {k: PRODUCT_ALIASES.get(k, ()) for k in PRODUCTS}, names)
 
 
 def find_upgrade(word: str) -> Optional[str]:
@@ -414,7 +431,7 @@ class FarmGame:
     def deliver(self, key: str, name: str, word: str, count: Optional[int], translate: Callable, now: Optional[float] = None) -> list:
         """Sell to the market's buy order for this item (the best price first): paid at once."""
         now = time.time() if now is None else now
-        item = find_crop(word) or find_product(word)
+        item = find_crop(word, translate) or find_product(word, translate)
         if item is None:
             return [translate("commands.farm.deliver_usage")]
         with self.db.connection() as conn:
@@ -451,7 +468,7 @@ class FarmGame:
     def offer(self, key: str, name: str, word: str, qty: Optional[int], price: Optional[int], translate: Callable,
               now: Optional[float] = None) -> list:
         now = time.time() if now is None else now
-        item = find_crop(word) or find_product(word)
+        item = find_crop(word, translate) or find_product(word, translate)
         if item is None or not qty or not price:
             return [translate("commands.farm.offer_usage")]
         qty, price = max(1, int(qty)), max(1, min(MAX_PRICE, int(price)))
@@ -616,7 +633,7 @@ class FarmGame:
         """The seed shop: the list (farm winkel), one crop's details (farm winkel tomaat) or buying seeds for the barn
         (farm winkel tomaat 5 / farm zaad tomaat 5)."""
         if word:
-            crop = find_crop(word)
+            crop = find_crop(word, translate)
             if crop is None:
                 return [translate("commands.farm.unknown_crop", q=word[:20])]
             if count:
@@ -678,7 +695,7 @@ class FarmGame:
             elif w.isdigit():
                 chosen = [f for f in fields if f["slot"] == int(w)]
             else:
-                crop = find_crop(w) if w else None
+                crop = find_crop(w, translate) if w else None
                 if crop is None:
                     return [translate("commands.farm.clear_usage")]
                 chosen = [f for f in fields if f["crop"] == crop]
@@ -691,7 +708,7 @@ class FarmGame:
 
     def sow(self, key: str, name: str, word: str, count: Optional[int], translate: Callable, now: Optional[float] = None) -> list:
         now = time.time() if now is None else now
-        crop = find_crop(word)
+        crop = find_crop(word, translate)
         if crop is None:
             return [translate("commands.farm.unknown_crop", q=(word or "")[:20])]
         cname = translate(f"commands.farm.crop.{crop}")
@@ -866,7 +883,7 @@ class FarmGame:
             if w in ("", "alles", "all", "tout", "alle"):
                 chosen = items
             else:
-                item = find_crop(w) or find_product(w)
+                item = find_crop(w, translate) or find_product(w, translate)
                 if item is None or item not in items:
                     return [translate("commands.farm.nothing_to_sell", q=(word or "")[:20])]
                 chosen = {item: min(items[item], count) if count else items[item]}
@@ -893,7 +910,7 @@ class FarmGame:
                 return [translate("commands.farm.no_farm")]
             lvl = level_of(p["xp"])
             can = [k for k, v in PRODUCTS.items() if CROPS[v["crop"]]["level"] <= lvl and v["crop"] not in self.crops_off]
-            product = find_product(word)
+            product = find_product(word, translate)
             if product is None:
                 return [translate("commands.farm.process_usage", list=", ".join(
                     translate(f"commands.farm.product.{k}") for k in can))]

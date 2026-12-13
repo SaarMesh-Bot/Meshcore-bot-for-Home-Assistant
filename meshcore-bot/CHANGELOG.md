@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.1-sm.30
+
+- Farming Idle: every crop and product name the bot shows in its own language is now accepted as input too.
+  "farm mach Kürbislaterne 1" only got the usage text (which itself listed "Kürbislaterne"); the same happened with
+  "Tomatensuppe" and "Apfelkuchen", and in Danish with most names. Missing German and Danish aliases were added as
+  well, so buying, selling and delivering accept them too, and an apostrophe no longer matters ("jack-o'-lantern").
+
 ## 1.5.1-sm.29
 
 - DEWarn: new switch "DWD weather warnings" (default on). Off = only NINA warnings (civil protection, drinking water,

@@ -602,6 +602,24 @@ check(asyncio.run(ob.tick(day9 + 7 * 3600)) is False and len(sent) == 1, "één 
 check(FD.FarmDailyService(daily_bot({"enabled": "true", "orders_time": "", "channel": ""})).orders_minute is None, "leeg op de kaart: uit")
 for i in ids:
     fgo.delete_order(i)
+# ---------------------------------------------------------------- names as shown are accepted as input
+# 13-12-2026: "farm mach Kürbislaterne 1" got only the usage text, which itself listed "Kürbislaterne".
+for lang in ("nl", "en", "de", "fr", "da"):
+    tl = Translator(lang, "translations/", "local/translations").translate
+    bad = []
+    for k in G.CROPS:
+        shown = tl(f"commands.farm.crop.{k}")
+        if " " not in shown and G.find_crop(shown, tl) != k:
+            bad.append(shown)
+    for k in G.PRODUCTS:
+        shown = tl(f"commands.farm.product.{k}")
+        if " " not in shown and G.find_product(shown, tl) != k:
+            bad.append(shown)
+    check(not bad, f"{lang}: elke getoonde naam wordt herkend {bad}")
+check(G.find_product("Kürbislaterne") == "lantaarn" and G.find_product("tomatensuppe") == "soep"
+      and G.find_product("Apfelkuchen") == "taart", "Duitse namen ook zonder vertaler (kopen/verkopen)")
+check(G.find_product("jack-o'-lantern") == "lantaarn", "apostrof telt niet mee")
+
 check(not long_texts, f"elk antwoord past in 130 bytes {[(len(x.encode()), x) for x in long_texts[:3]]}")
 
 print(f"\n{len(fails)} fouten")
