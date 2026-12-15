@@ -215,6 +215,9 @@ patch_webviewer_setup.py
 # Problems page: warnings, errors and unanswered commands (after the Setup menu item).
 patch_webviewer_problems.py
 
+# ACK measurement page: ACK/timeout/retry data of the bot's DMs (after the Problems menu item).
+patch_webviewer_ackprobe.py
+
 # trace: longer default timeout (1.5 s per hop), "tracert" keyword, a clear timeout text in the sender's language.
 patch_trace.py
 

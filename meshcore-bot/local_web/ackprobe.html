@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}ACK measurement - MeshCore Bot Data Viewer{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-2"><i class="fas fa-stopwatch"></i> ACK measurement</h1>
+        <p class="text-muted mb-1">
+            How long the confirmations (ACKs) of the bot's direct messages take, compared with the timeout the companion
+            suggests, and how often a retry or the switch to flood went out although the earlier attempt had arrived.
+            Observation only: the AckProbe card records, nothing is sent and no setting is changed. Kept 90 days.
+        </p>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Period">
+                <input type="radio" class="btn-check" name="ap-days" id="ap-d1" value="1" autocomplete="off">
+                <label class="btn btn-outline-primary" for="ap-d1">24 hours</label>
+                <input type="radio" class="btn-check" name="ap-days" id="ap-d7" value="7" autocomplete="off" checked>
+                <label class="btn btn-outline-primary" for="ap-d7">7 days</label>
+                <input type="radio" class="btn-check" name="ap-days" id="ap-d30" value="30" autocomplete="off">
+                <label class="btn btn-outline-primary" for="ap-d30">30 days</label>
+            </div>
+            <span class="small text-muted" id="ap-updated">Loading...</span>
+            <a class="btn btn-outline-secondary btn-sm ms-auto" id="ap-export" href="/api/ackprobe/export?days=30&anon=1">
+                <i class="fas fa-download"></i> Export (JSON lines, contacts pseudonymised)</a>
+        </div>
+        <div id="ap-message" role="status" aria-live="polite"></div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4" id="ap-tiles"></div>
+
+<div class="card mb-4">
+    <div class="card-header"><i class="fas fa-clock"></i> ACK round trip (firmware) by route</div>
+    <div class="card-body p-0 table-responsive">
+        <table class="table table-sm mb-0 align-middle">
+            <thead><tr><th scope="col">Route</th><th scope="col" class="text-end">ACKs</th><th scope="col" class="text-end">Median ms</th>
+                <th scope="col" class="text-end">90 % ms</th><th scope="col" class="text-end">Max ms</th>
+                <th scope="col" class="text-end">Median % of suggested</th><th scope="col" class="text-end">90 % of suggested</th></tr></thead>
+            <tbody id="ap-rtt"></tbody>
+        </table>
+        <div class="small text-muted px-2 py-2">
+            The library waits 1.2 x the suggested timeout. Above 120 % the ACK came after the wait had ended.
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header"><i class="fas fa-hourglass-end"></i> Late ACKs (after the wait or after a later attempt)</div>
+    <div class="card-body p-0 table-responsive">
+        <table class="table table-sm mb-0 align-middle">
+            <thead><tr><th scope="col">When</th><th scope="col">Route</th><th scope="col" class="text-end">Hops</th><th scope="col" class="text-end">Attempt</th>
+                <th scope="col" class="text-end">Round trip ms</th><th scope="col" class="text-end">Suggested ms</th><th scope="col" class="text-end">Waited ms</th>
+                <th scope="col" class="text-end">Later attempts sent</th></tr></thead>
+            <tbody id="ap-late"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mb-5">
+    <div class="card-header"><i class="fas fa-inbox"></i> Incoming DMs heard by the bot's radio</div>
+    <div class="card-body" id="ap-in"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    'use strict';
+    let data = null;
+    function el(tag, text, cls) {
+        const n = document.createElement(tag);
+        if (text !== undefined && text !== null) n.textContent = String(text);
+        if (cls) n.className = cls;
+        return n;
+    }
+    function v(x) { return (x === null || x === undefined) ? '-' : x; }
+    function when(ts) {
+        const d = new Date(ts * 1000);
+        return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    function days() {
+        const c = document.querySelector('input[name="ap-days"]:checked');
+        return c ? c.value : '7';
+    }
+    function say(text) {
+        const box = document.getElementById('ap-message');
+        box.replaceChildren();
+        if (text) box.appendChild(el('div', text, 'alert alert-danger py-2'));
+    }
+    function tiles() {
+        const box = document.getElementById('ap-tiles');
+        box.replaceChildren();
+        [['fa-envelope', 'DMs', data.messages],
+         ['fa-paper-plane', 'Attempts (direct / flood)', data.attempts + ' (' + data.attempts_direct + ' / ' + data.attempts_flood + ')'],
+         ['fa-check', 'Confirmed', data.acked + ' of ' + data.messages],
+         ['fa-check-double', 'Confirmed without retry', data.acked_without_retry],
+         ['fa-shuffle', 'Switched to flood', data.flood_switches],
+         ['fa-hourglass-end', 'ACK after the wait', data.acks_after_lib_timeout],
+         ['fa-repeat', 'Needless retries', data.needless_retries],
+         ['fa-water', 'Needless flood switches', data.needless_flood_switches]].forEach(function (t) {
+            const col = el('div', null, 'col-6 col-md-3');
+            const card = el('div', null, 'card h-100');
+            const body = el('div', null, 'card-body py-2');
+            const lab = el('div', null, 'small text-muted');
+            lab.appendChild(el('i', null, 'fas ' + t[0] + ' me-1'));
+            lab.appendChild(document.createTextNode(t[1]));
+            body.append(lab, el('div', v(t[2]), 'fs-5 fw-semibold'));
+            card.appendChild(body); col.appendChild(card); box.appendChild(col);
+        });
+    }
+    function rtt() {
+        const body = document.getElementById('ap-rtt');
+        body.replaceChildren();
+        const keys = Object.keys(data.rtt || {}).sort();
+        if (!keys.length) { const td = el('td', 'No confirmed DM yet.', 'text-center text-muted py-3'); td.colSpan = 7; const tr = el('tr'); tr.appendChild(td); body.appendChild(tr); return; }
+        keys.forEach(function (k) {
+            const r = data.rtt[k], p = (data.rtt_pct_of_suggested || {})[k] || {};
+            const tr = el('tr');
+            tr.append(el('td', k), el('td', r.n, 'text-end'), el('td', v(r.p50), 'text-end'), el('td', v(r.p90), 'text-end'),
+                      el('td', v(r.max), 'text-end'), el('td', v(p.p50), 'text-end'), el('td', v(p.p90), 'text-end'));
+            body.appendChild(tr);
+        });
+    }
+    function late() {
+        const body = document.getElementById('ap-late');
+        body.replaceChildren();
+        const rows = (data.late_ack_rows || []).slice().reverse();
+        if (!rows.length) { const td = el('td', 'None.', 'text-center text-muted py-3'); td.colSpan = 8; const tr = el('tr'); tr.appendChild(td); body.appendChild(tr); return; }
+        rows.forEach(function (r) {
+            const tr = el('tr');
+            tr.append(el('td', when(r.ts), 'text-nowrap'), el('td', r.route), el('td', v(r.hops), 'text-end'), el('td', r.attempt_seq + 1, 'text-end'),
+                      el('td', v(r.trip_ms), 'text-end'), el('td', v(r.suggested_ms), 'text-end'), el('td', v(r.lib_wait_ms), 'text-end'),
+                      el('td', v(r.later_attempts), 'text-end'));
+            body.appendChild(tr);
+        });
+    }
+    function incoming() {
+        const box = document.getElementById('ap-in');
+        const i = data.incoming || {};
+        const m = data.meta || {};
+        box.replaceChildren(
+            el('p', 'DM and path packets addressed to the bot: ' + v(i.packets) + ', of which ' + v(i.repeat_copies) +
+                ' were repeats of the same message (a sender retry, or the same packet over another route). Median gap ' +
+                v((i.gap_ms || {}).p50) + ' ms, 90 % ' + v((i.gap_ms || {}).p90) + ' ms. Flood share ' + v(i.route_flood_share_pct) + ' %.', 'mb-2'),
+            el('p', 'Companion: ' + v(m.model) + ', firmware ' + v(m.fw_ver) + ' (' + v(m.fw_build) + '), library meshcore ' + v(m.lib_version) +
+                '. Radio ' + v(m.radio_freq) + ' MHz, BW ' + v(m.radio_bw) + ' kHz, SF ' + v(m.radio_sf) + ', CR ' + v(m.radio_cr) +
+                '. Bot retries: ' + v(m.dm_max_retries) + ' attempts, flood after ' + v(m.dm_flood_after) + ', at most ' + v(m.dm_max_flood_attempts) + ' floods.',
+                'small text-muted mb-0'));
+    }
+    function load() {
+        const d = days();
+        document.getElementById('ap-export').href = '/api/ackprobe/export?days=' + (d === '1' ? 1 : d === '7' ? 7 : 30) + '&anon=1';
+        fetch('/api/ackprobe?days=' + encodeURIComponent(d), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { if (!r.ok) throw new Error(b.error || ('HTTP ' + r.status)); return b; }); })
+            .then(function (b) {
+                data = b; say('');
+                tiles(); rtt(); late(); incoming();
+                document.getElementById('ap-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+            })
+            .catch(function (e) { say('Could not load the measurement: ' + e.message); });
+    }
+    document.querySelectorAll('input[name="ap-days"]').forEach(function (i) { i.addEventListener('change', load); });
+    load();
+    setInterval(function () { if (!document.hidden) load(); }, 60000);
+})();
+</script>
+{% endblock %}

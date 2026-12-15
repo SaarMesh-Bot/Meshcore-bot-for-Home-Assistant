@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.1-sm.31
+
+- New card AckProbe (on) and page Settings -> ACK measurement: records how the confirmations (ACKs) of the bot's
+  DMs behave - attempt number, direct/flood, ACK hash, the companion's suggested timeout and the time the library
+  really waited, the firmware's round trip, late ACKs (after the wait or after a later attempt had gone out), the
+  switch from direct to flood, stored path (hops, hash width), estimated packet size and airtime, firmware/library
+  version and radio parameters. DMs and paths addressed to the bot are counted too, so retries of other companions
+  show up. Observation only: the library methods are wrapped, nothing is sent and no timeout or retry is changed.
+  No message text is stored. Export as JSON lines with contacts pseudonymised, for the MeshCore developers. The
+  page can be given to dashboard viewers.
+
 ## 1.5.1-sm.30
 
 - Farming Idle: every crop and product name the bot shows in its own language is now accepted as input too.

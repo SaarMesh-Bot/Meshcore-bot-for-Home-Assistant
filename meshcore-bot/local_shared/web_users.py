@@ -42,6 +42,7 @@ PAGES: dict = {
     "mesh": {"path": "/mesh", "label": "Mesh", "api": ["/api/mesh/nodes", "/api/mesh/edges", "/api/mesh/stats"]},
     "bots": {"path": "/bots", "label": "Bots", "api": ["/api/bots"]},
     "botnet": {"path": "/botnet", "label": "Bot network", "api": ["/api/botnet", "/api/botnet/history"]},
+    "ackprobe": {"path": "/ackprobe", "label": "ACK measurement", "api": ["/api/ackprobe", "/api/ackprobe/export"]},
 }
 # Always allowed for any logged-in user (the banner, the user's own info, the page scripts, logging out).
 ALWAYS = ("/logout", "/api/banner-status", "/webui/", "/static/", "/_ingress/", "/favicon", "/apple-touch-icon",

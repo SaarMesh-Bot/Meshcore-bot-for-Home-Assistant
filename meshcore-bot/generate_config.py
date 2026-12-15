@@ -377,6 +377,8 @@ def build(opts: dict, data_dir: str) -> configparser.ConfigParser:
     cfg["HASensors"] = {"enabled": "true", "interval_minutes": "5"}
     # ProblemLog: warnings/errors per day and kind for the dashboard page Settings -> Problems. On.
     cfg["ProblemLog"] = {"enabled": "true"}
+    # AckProbe: ACK/timeout/retry data of the bot's DMs for Settings -> ACK measurement (observation only). On.
+    cfg["AckProbe"] = {"enabled": "true", "retention_days": "90"}
     # Mailbox: delivers messages left with 'post' by DM when the recipient is heard again. On.
     cfg["Mailbox"] = {"enabled": "true"}
     # NameHunt: at quiet hours, tries names against the Channel radar's unknown channels (no airtime). On.
@@ -508,7 +510,7 @@ STATE_FILE = "generated_keys.json"
 MOVED_SECTIONS = {"Notifications", "ContactCleanup", "RoomServer_Login", "HomeAssistantBridge",
                   "Webhook", "ChannelHint", "Greeter_Command", "HARepeater", "F1", "F1_Command", "Repeater_Command", "Heartbeat",
                   "AutoLanguage", "Reminders", "Community", "ChannelRadar", "NightMode", "GamesChannel", "BotNetwork", "InstallCount", "AutoChannels", "HASensors", "RepeaterWatch", "Setup", "FarmDaily", "ProblemLog", "Mailbox", "NameHunt", "ObserverFeed", "AnalyzerFeed",
-                  "CoreScopeTelemetry", "DEWarn", "PegelAlarm", "Pegel_Command", "Odl_Command", "HashHint", "StandIn", "Watchlist"}
+                  "CoreScopeTelemetry", "AckProbe", "DEWarn", "PegelAlarm", "Pegel_Command", "Odl_Command", "HashHint", "StandIn", "Watchlist"}
 # Never removed by the "generated last time but not now" cleanup: the moved sections, and the scheduled
 # messages (the dashboard's Schedule page owns them since 2.8.0; the old announcement option is gone).
 KEEP_SECTIONS = MOVED_SECTIONS | {"Scheduled_Messages"}
