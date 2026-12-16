@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1-sm.33
+
+- Farming Idle: the shop hint (farm laden) and the market examples no longer show Dutch item names ("tomaat", "jam")
+  but the names in the bot's language (Tomate, Marmelade; also en/fr/da), and the German hint uses the same command
+  word everywhere (farm säen instead of "säe").
+
 ## 1.5.1-sm.32
 
 - New card ContactSync (on): every 10 minutes the bot compares its copy of the radio's contact list with the radio

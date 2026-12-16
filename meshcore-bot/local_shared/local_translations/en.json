@@ -849,7 +849,7 @@
       "daily_orders": "🛒 Farming Idle, the market buys: {items}. Deliver by DM: farm deliver <item> [n]",
       "times_left": " ({n}x left)",
       "regrow": " Grows again ({times}x left).",
-      "shop_hint": "Info: farm shop tomaat. Buy seeds for later: farm seeds tomaat 5. Sow: farm sow tomaat",
+      "shop_hint": "Info: farm shop tomato. Buy seeds for later: farm seeds tomato 5. Sow: farm sow tomato",
       "crop_info": "{crop} (L{level}): seed {price}, grows {hours}h, {lo}-{hi} per harvest, {times} harvests per plant, sells {sell}. Makes: {made}",
       "seeds_bought": "Bought {n} {crop} seeds for {cost}. In your barn: {have}. {coins} coins left",
       "clear_usage": "Clear fields: farm clear <crop>, farm clear <field nr> or farm clear all (the plants are lost)",
