@@ -57,6 +57,11 @@
     </div>
 </div>
 
+<div class="card mb-4">
+    <div class="card-header"><i class="fas fa-tower-broadcast"></i> Local radio statistics of the bot's companion</div>
+    <div class="card-body" id="ap-radio"></div>
+</div>
+
 <div class="card mb-5">
     <div class="card-header"><i class="fas fa-inbox"></i> Incoming DMs heard by the bot's radio</div>
     <div class="card-body" id="ap-in"></div>
@@ -148,6 +153,17 @@
                 '. Bot retries: ' + v(m.dm_max_retries) + ' attempts, flood after ' + v(m.dm_flood_after) + ', at most ' + v(m.dm_max_flood_attempts) + ' floods.',
                 'small text-muted mb-0'));
     }
+    function radio() {
+        const box = document.getElementById('ap-radio');
+        const r = data.radio_stats || {};
+        if (!r.samples) { box.replaceChildren(el('p', 'No samples yet (read every 5 minutes from the companion, CMD_GET_STATS).', 'text-muted mb-0')); return; }
+        box.replaceChildren(
+            el('p', 'In this period: TX airtime ' + v(r.tx_air_secs) + ' s, RX airtime ' + v(r.rx_air_secs) + ' s; packets received ' + v(r.recv) +
+                ' (flood ' + v(r.flood_rx) + ', direct ' + v(r.direct_rx) + '), sent ' + v(r.sent) + ' (flood ' + v(r.flood_tx) + ', direct ' + v(r.direct_tx) + ').', 'mb-2'),
+            el('p', 'Receive errors ' + v(r.recv_errors) + ' (' + v(r.recv_error_rate_pct) + ' % of all receptions). Noise floor median ' + v(r.noise_floor_median) +
+                ' dBm, 90 % ' + v(r.noise_floor_p90) + ' dBm. Longest TX queue ' + v(r.queue_max) + '. Samples with error flags ' + v(r.samples_with_error_flags) + ' of ' + v(r.samples) + '.', 'mb-2'),
+            el('p', 'Local counters of this one radio, read over the serial link (no radio traffic). RX airtime counts only packets received without error, so it is not the full channel occupancy; airtime counters come in whole seconds.', 'small text-muted mb-0'));
+    }
     function load() {
         const d = days();
         // Behind the HA ingress the shim only fixes fetch/XHR, not an href set from script: add its prefix here.
@@ -158,7 +174,7 @@
             .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { if (!r.ok) throw new Error(b.error || ('HTTP ' + r.status)); return b; }); })
             .then(function (b) {
                 data = b; say('');
-                tiles(); rtt(); late(); incoming();
+                tiles(); rtt(); late(); radio(); incoming();
                 document.getElementById('ap-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
             })
             .catch(function (e) { say('Could not load the measurement: ' + e.message); });

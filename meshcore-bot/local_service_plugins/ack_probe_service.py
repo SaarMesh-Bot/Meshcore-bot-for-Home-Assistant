@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """AckProbe: records ACK, timeout and retry data of the bot's direct messages for the dashboard page Settings -> ACK
 measurement (card: Plugins -> AckProbe, on by default). See modules/ack_probe.py. Observation only: nothing is sent
-over the radio, no timeout or retry setting is changed.
+over the radio, no timeout or retry setting is changed. Every 5 min it also reads the companion's own radio statistics
+(CMD_GET_STATS, a local serial command).
 """
 import asyncio
 import time
@@ -10,6 +11,7 @@ from typing import Any, Optional
 from .base_service import BaseServicePlugin
 
 META_EVERY_S = 6 * 3600
+STATS_EVERY_S = 300
 
 
 class AckProbeService(BaseServicePlugin):
@@ -46,7 +48,8 @@ class AckProbeService(BaseServicePlugin):
             self.logger.warning("AckProbe: not started: %s", e)
             self._rec = None
             return
-        self._tasks = [asyncio.create_task(self._rec.run()), asyncio.create_task(self._meta_loop())]
+        self._tasks = [asyncio.create_task(self._rec.run()), asyncio.create_task(self._meta_loop()),
+                       asyncio.create_task(self._stats_loop())]
         self.logger.info("AckProbe: recording ACK/timeout/retry data of DMs (observation only)")
 
     async def _meta_loop(self) -> None:
@@ -87,6 +90,35 @@ class AckProbeService(BaseServicePlugin):
             except Exception as e:  # noqa: BLE001
                 self.logger.debug("AckProbe meta: %s", e)
             await asyncio.sleep(30)
+
+    async def _stats_loop(self) -> None:
+        """Every 5 min: the companion's own counters (CMD_GET_STATS) - a local serial command, no radio traffic."""
+        warned = False
+        await asyncio.sleep(60)
+        while self._running and self._rec is not None:
+            try:
+                mc = getattr(self.bot, "meshcore", None)
+                cmds = getattr(mc, "commands", None)
+                if mc is not None and getattr(self.bot, "connected", False) and hasattr(cmds, "get_stats_core"):
+                    rec: dict = {}
+                    for fn in ("get_stats_core", "get_stats_radio", "get_stats_packets"):
+                        ev = await asyncio.wait_for(getattr(cmds, fn)(), 15)
+                        p = getattr(ev, "payload", None)
+                        if getattr(getattr(ev, "type", None), "name", "") == "ERROR" or not isinstance(p, dict):
+                            raise RuntimeError(f"{fn}: {p}")
+                        rec.update(p)
+                    rec["uptime"] = rec.get("uptime_secs", rec.get("uptime"))
+                    self._rec.emit("stats", None, **rec)
+                elif mc is not None and not hasattr(cmds, "get_stats_core") and not warned:
+                    self.logger.info("AckProbe: meshcore library has no get_stats_* - radio statistics not recorded")
+                    warned = True
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:  # noqa: BLE001
+                if not warned:
+                    self.logger.info("AckProbe: radio statistics not available (%s)", e)
+                    warned = True
+            await asyncio.sleep(STATS_EVERY_S)
 
     async def stop(self) -> None:
         self._running = False

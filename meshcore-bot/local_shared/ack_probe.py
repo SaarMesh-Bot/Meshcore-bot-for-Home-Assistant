@@ -17,6 +17,9 @@ What is recorded (table ack_probe in the bot database, one JSON record per event
                         other companions, recognised by their identical encrypted tail - AES-ECB) and ACKs that match
                         one of our attempts; only short fingerprints, never the encrypted data itself
 - meta                  firmware/library version and radio parameters (at start and every 6 h)
+- stats                 local radio statistics of the companion every 5 min (CMD_GET_STATS core/radio/packets:
+                        TX/RX airtime, packets, flood/direct, receive errors, noise floor, queue, error flags) -
+                        a local serial command, no radio traffic
 """
 from __future__ import annotations
 
@@ -551,9 +554,38 @@ def summary(conn: sqlite3.Connection, days: int = 7) -> dict:
                                   "p90": _pct([e.get("gap_ms") for e in copies], .9)},
                        "route_flood_share_pct": round(100.0 * sum(1 for e in rx if e.get("route") in (0, 1)) / len(rx))
                        if rx else None}
+    res["radio_stats"] = stats_summary([e for e in ev if e["kind"] == "stats"])
     metas = [e for e in ev if e["kind"] == "meta"]
     res["meta"] = metas[-1] if metas else None
     return res
+
+
+def stats_summary(rows: list) -> dict:
+    """Local radio statistics of the bot's companion (CMD_GET_STATS, no radio traffic): sums of the counter
+    increases between samples; a smaller uptime or counter means a reboot/reset and starts a new run."""
+    keys = ("tx_air_secs", "rx_air_secs", "recv", "sent", "flood_tx", "direct_tx", "flood_rx", "direct_rx", "recv_errors")
+    tot = {k: 0 for k in keys}
+    prev = None
+    noise, queue, flags = [], [], 0
+    for r in rows:
+        if r.get("noise_floor") is not None:
+            noise.append(r["noise_floor"])
+        if r.get("queue_len") is not None:
+            queue.append(r["queue_len"])
+        if r.get("errors"):
+            flags += 1
+        if prev is not None and (r.get("uptime") or 0) >= (prev.get("uptime") or 0):
+            for k in keys:
+                a, b = prev.get(k), r.get(k)
+                if isinstance(a, (int, float)) and isinstance(b, (int, float)) and b >= a:
+                    tot[k] += b - a
+        prev = r
+    rx_total = tot["recv"] + tot["recv_errors"]
+    return {"samples": len(rows), **tot,
+            "recv_error_rate_pct": round(100.0 * tot["recv_errors"] / rx_total, 2) if rx_total else None,
+            "noise_floor_median": _pct(noise, .5), "noise_floor_p90": _pct(noise, .9),
+            "queue_max": max(queue) if queue else None, "samples_with_error_flags": flags,
+            "last": rows[-1] if rows else None}
 
 
 def export_rows(conn: sqlite3.Connection, days: int = 30, anonymise: bool = True) -> list:

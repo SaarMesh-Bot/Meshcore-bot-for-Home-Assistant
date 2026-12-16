@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.1-sm.34
+
+- AckProbe: every 5 minutes the companion's own radio statistics are recorded too (CMD_GET_STATS core/radio/packets:
+  TX/RX airtime, packets sent/received split into flood and direct, receive errors, noise floor, TX queue, error
+  flags incl. CAD timeout, uptime). It is a local serial command through the mux - no radio traffic. Settings -> ACK
+  measurement shows the increases over the chosen period (a reboot or counter reset starts a new run), the relative
+  receive error rate and noise floor; the samples are part of the export. Counters come in whole seconds, and RX
+  airtime only counts packets received without error, so it is not the full channel occupancy.
+
 ## 1.5.1-sm.33
 
 - Farming Idle: the shop hint (farm laden) and the market examples no longer show Dutch item names ("tomaat", "jam")
