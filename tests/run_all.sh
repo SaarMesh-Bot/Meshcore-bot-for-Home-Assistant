@@ -100,6 +100,7 @@ run "RepeaterWatch (silent repeaters)"  "$PY" "$HERE/test_repeater_watch.py" "$S
 run "bot network over the internet (signed, trust, schedule)" "$PY" "$HERE/test_bot_network.py" "$SIM_TREE"
 run "bot network: only the closest bot answers" "$PY" "$HERE/test_answer_arbitration.py" "$SIM_TREE"
 run "night mode (scheduled, feeds, webhook)" "$PY" "$HERE/test_night_mode.py" "$SIM_TREE"
+run "ContactSync (contact copy, admins as favourites)" "$PY" "$HERE/test_contact_sync.py" "$SIM_TREE"
 run "export/import via /share (moving the bot)" "$PY" "$HERE/test_data_transfer.py"
 run "generate_config (options -> config.ini)" "$PY" "$HERE/test_generator.py"
 run "settings cards (Plugins page)"    "$PY" "$HERE/test_cards.py" "$SIM_TREE"

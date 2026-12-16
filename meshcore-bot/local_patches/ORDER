@@ -253,3 +253,6 @@ patch_german_texts.py
 
 # A command reply waits for the send limit (max 5 s) instead of being dropped ("Rate limited. Wait 1.1 seconds", 18-11-2026).
 patch_rate_limit_wait.py
+
+# send_dm reads the radio contact list once more before "Contact not found for DM recipient" (16-12-2026).
+patch_dm_contact_resync.py

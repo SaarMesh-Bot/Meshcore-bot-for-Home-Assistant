@@ -150,7 +150,10 @@
     }
     function load() {
         const d = days();
-        document.getElementById('ap-export').href = '/api/ackprobe/export?days=' + (d === '1' ? 1 : d === '7' ? 7 : 30) + '&anon=1';
+        // Behind the HA ingress the shim only fixes fetch/XHR, not an href set from script: add its prefix here.
+        var apPrefixTag = document.querySelector('script[data-prefix]');
+        var apPrefix = apPrefixTag ? (apPrefixTag.getAttribute('data-prefix') || '') : '';
+        document.getElementById('ap-export').href = apPrefix + '/api/ackprobe/export?days=' + (d === '1' ? 1 : d === '7' ? 7 : 30) + '&anon=1';
         fetch('/api/ackprobe?days=' + encodeURIComponent(d), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { if (!r.ok) throw new Error(b.error || ('HTTP ' + r.status)); return b; }); })
             .then(function (b) {

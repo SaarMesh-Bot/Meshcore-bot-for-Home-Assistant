@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.1-sm.32
+
+- New card ContactSync (on): every 10 minutes the bot compares its copy of the radio's contact list with the radio
+  (local query, no airtime) and adds, updates or drops what changed behind its back - contacts added or removed by
+  another meshcore-mux client, or overwritten by the firmware. Before, a contact put back on the radio was ACKed by the
+  firmware but the bot answered "Contact not found for DM recipient" and the reply was lost.
+- send_dm reads the contact list once more before giving up on an unknown recipient.
+- Admins (Admin_ACL) get the favourite mark on the radio and are put back when missing, so the firmware's
+  "overwrite the oldest non-favourite" can no longer push them out (switch protect_admins).
+- ACK measurement page: the export link now works behind the Home Assistant sidebar (ingress) too.
+
 ## 1.5.1-sm.31
 
 - New card AckProbe (on) and page Settings -> ACK measurement: records how the confirmations (ACKs) of the bot's
