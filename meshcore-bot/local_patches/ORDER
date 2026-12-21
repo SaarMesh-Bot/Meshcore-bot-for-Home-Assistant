@@ -259,3 +259,6 @@ patch_dm_contact_resync.py
 
 # gwx/prefix/solar: a 5-digit postal code only in the bot country (then FR on DE), structured query - "02173" was Vilnius (21-12-2026).
 patch_zipcode_country.py
+
+# gwx: a bare place name prefers the bot country near the bot unless the worldwide hit is a major place - "Kirchdorf" was Slovakia (21-12-2026).
+patch_city_home_country.py

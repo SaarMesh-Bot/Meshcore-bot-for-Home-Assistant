@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.1-sm.36
+
+- Place names (gwx): a bare name now prefers a place in the bot's country near the bot unless the worldwide hit is a
+  major place (Nominatim importance >= 0.65). Before, "gwx Kirchdorf" answered with Spišské Podhradie, SK (Kirchdrauf),
+  and Homburg/Neunkirchen landed in Alsace/Lorraine. Rom, Wien, Paris, Metz stay where they are; "Kirchdorf, AT" still
+  honours the country.
+- Upstream's "major cities" shortcut (a list of US towns: Paris -> Paris, TX) is only used on a US bot.
+
 ## 1.5.1-sm.35
 
 - Postal codes (gwx, prefix, solarforecast): a 5-digit code is now looked up as a structured query only in the bot's
