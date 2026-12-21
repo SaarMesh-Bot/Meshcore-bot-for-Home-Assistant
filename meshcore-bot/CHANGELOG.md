@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.1-sm.35
+
+- Postal codes (gwx, prefix, solarforecast): a 5-digit code is now looked up as a structured query only in the bot's
+  country, on a German bot then in France (57000 Metz). Before, "gwx 02173" (the Langenfeld phone area code) answered
+  with the weather for Vilnius (LT-02173) because Nominatim ignored the ", DE" in the free-text query. A code that
+  exists nowhere there gets "Ort '02173' nicht gefunden". Old cache entries are not reused (new cache key).
+
 ## 1.5.1-sm.34
 
 - AckProbe: every 5 minutes the companion's own radio statistics are recorded too (CMD_GET_STATS core/radio/packets:
