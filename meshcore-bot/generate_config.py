@@ -319,7 +319,7 @@ def build(opts: dict, data_dir: str) -> configparser.ConfigParser:
     cfg["Web_Viewer"] = {
         "enabled": bool_str(g("webviewer", "enabled", True)),
         "host": viewer_host,
-        "port": str(g("webviewer", "port", 8081)),
+        "port": str(g("webviewer", "port", 8091)),
         "web_viewer_password": g("webviewer", "password"),
     }
 

@@ -124,7 +124,7 @@ MeshCore Chat panel). With the HACS integration *f1_sensor*: **F1** (the F1 chan
 ## 8. Security
 
 - The dashboard is only reachable through the Home Assistant sidebar (*Reachable from the network* is off). Leave it that
-  way; if you do open port 8081, set a password under **Web viewer**.
+  way; if you do open port 8091, set a password under **Web viewer**.
 - Switch on the **Webhook** only with a secret token.
 - Only put keys you trust under *Admin public keys*. Admin commands only work in real direct messages.
 

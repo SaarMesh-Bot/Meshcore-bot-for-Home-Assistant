@@ -7,7 +7,7 @@ web viewer uses absolute paths everywhere (href="/contacts", fetch('/api/...'), 
 /socket.io, redirects to /login), so behind that prefix nothing would load.
 
 This is one WSGI layer around the viewer that only acts on requests carrying X-Ingress-Path. Requests
-without it (the normal http://host:8081 address) pass through completely untouched.
+without it (the normal http://host:8091 address) pass through completely untouched.
 
 For an ingress request it
   - makes Socket.IO's origin check pass (the browser's Origin is the public Home Assistant address

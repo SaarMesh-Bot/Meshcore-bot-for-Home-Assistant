@@ -126,7 +126,7 @@ in het MeshCore Chat-paneel). Met de HACS-integratie *f1_sensor*: **F1** (het F1
 ## 8. Veiligheid
 
 - Het dashboard is alleen bereikbaar via de Home Assistant-zijbalk (*Reachable from the network* staat uit). Laat dat zo;
-  zet je poort 8081 toch open, geef dan bij **Webviewer** een wachtwoord.
+  zet je poort 8091 toch open, geef dan bij **Webviewer** een wachtwoord.
 - Zet de **Webhook** alleen aan met een geheime token.
 - Zet bij *Admin-publieke sleutels* alleen sleutels die je vertrouwt. Admin-commando's werken alleen in echte directe berichten.
 

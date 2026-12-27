@@ -70,7 +70,7 @@ patch(
 # 3. `X-Frame-Options: SAMEORIGIN` blocks HA's "Webpagina"/panel_iframe
 #    sidebar shortcut from rendering this app: that panel embeds the URL in
 #    an <iframe> served from HA Core's own origin (host:8123), a different
-#    origin than the webviewer's (host:8081), so SAMEORIGIN makes the browser
+#    origin than the webviewer's (host:8091), so SAMEORIGIN makes the browser
 #    refuse to render it - same result for any host in the iframe URL, LAN IP
 #    or 127.0.0.1, since the origin never matches. Dropped entirely rather
 #    than allow-listing a specific origin via CSP frame-ancestors, since

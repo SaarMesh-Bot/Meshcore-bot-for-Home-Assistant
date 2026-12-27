@@ -106,12 +106,12 @@ Messages longer than *Maximum message length* are split into several messages.
 ### Web viewer
 
 The dashboard. Reachable in the Home Assistant sidebar (**MeshCore Bot**, works through Nabu Casa or your own domain too) and with the
-**Open Web UI** button (port 8081). Both show the same dashboard. Set a password if port 8081 is reachable from your network. The sidebar
+**Open Web UI** button (port 8091). Both show the same dashboard. Set a password if port 8091 is reachable from your network. The sidebar
 needs no second login: Home Assistant already checked who you are (only requests from the Supervisor itself count as the sidebar). If you only
-use the sidebar, you can leave the password empty and block port 8081 in your router or firewall.
-**Closing port 8081:** once the sidebar works, switch **Reachable from the network** off. The port is then closed to your network and the
-dashboard is only available in the sidebar, so the password can stay empty. Switch it on again to use `http://<host>:8081` (and set a password).
-The sidebar uses a fixed port (`ingress_port: 8081`); if you change the viewer port, the sidebar entry stops working until `ingress_port`
+use the sidebar, you can leave the password empty and block port 8091 in your router or firewall.
+**Closing port 8091:** once the sidebar works, switch **Reachable from the network** off. The port is then closed to your network and the
+dashboard is only available in the sidebar, so the password can stay empty. Switch it on again to use `http://<host>:8091` (and set a password).
+The sidebar uses a fixed port (`ingress_port: 8091`); if you change the viewer port, the sidebar entry stops working until `ingress_port`
 in the add-on's `config.yaml` matches.
 
 **Users and roles** (Settings -> Users). Besides the password above (which logs in as admin with the name left empty) you can make named

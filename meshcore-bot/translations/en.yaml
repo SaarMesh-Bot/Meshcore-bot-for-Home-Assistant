@@ -95,7 +95,7 @@ configuration:
         description: Serves the dashboard on the port below on all network interfaces.
       port:
         name: Port
-        description: Port of the dashboard. The Open Web UI button always points at 8081.
+        description: Port of the dashboard. The Open Web UI button always points at 8091.
       lan_access:
         name: Reachable from the network
         description: "Leave on to also open the dashboard on the viewer port from any device on your network. Turn it off once the sidebar works: the viewer port is then closed to the network and the dashboard is only reachable through Home Assistant (sidebar). The password is then no longer needed."

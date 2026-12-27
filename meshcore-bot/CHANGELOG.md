@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1-sm.37
+
+- Web viewer and sidebar (ingress) now use port 8091 instead of 8081. Under host networking 8081 collided with the
+  OpenThread Border Router add-on, whose REST API is fixed to 8081 and could not start while the bot held the port.
+  Existing installations: set **Web viewer -> Port** to 8091 after the update (the sidebar uses 8091 now).
+
 ## 1.5.1-sm.36
 
 - Place names (gwx): a bare name now prefers a place in the bot's country near the bot unless the worldwide hit is a

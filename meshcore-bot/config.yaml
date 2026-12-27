@@ -1,5 +1,5 @@
 name: MeshCore Bot (SaarMesh)
-version: "1.5.1-sm.36"
+version: "1.5.1-sm.37"
 slug: meshcore_bot
 description: MeshCore mesh bot (agessaman/meshcore-bot) with Home Assistant integration, room server login and Dutch/Belgian extra commands
 url: https://github.com/SaarMesh-Bot/Meshcore-bot-for-Home-Assistant
@@ -28,13 +28,13 @@ homeassistant_api: true
 hassio_api: true
 # Fixed port number instead of the [PORT:] macro, because that macro translates
 # a Docker port mapping that does not exist under host_network. If you change
-# webviewer.port, the "Open Web UI" button keeps pointing at 8081.
-webui: "http://[HOST]:[PORT:8081]/"
+# webviewer.port, the "Open Web UI" button keeps pointing at 8091.
+webui: "http://[HOST]:[PORT:8091]/"
 # Dashboard in the Home Assistant sidebar (ingress). Under host networking the Supervisor cannot pick a
 # port, so this is the fixed viewer port; if you change webviewer.port, change it here too.
 # See local_shared/ingress_support.py for how the viewer copes with the ingress path prefix.
 ingress: true
-ingress_port: 8081
+ingress_port: 8091
 panel_icon: mdi:radio-tower
 panel_title: MeshCore Bot
 options:
@@ -66,7 +66,7 @@ options:
     precipitation_unit: mm
   webviewer:
     enabled: true
-    port: 8081
+    port: 8091
     lan_access: false
     password: ""
   contacts:
