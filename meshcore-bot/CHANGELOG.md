@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1-sm.39
+
+- Place not found without "/" in a channel: a number somewhere in the sentence no longer makes the bot answer ("Schnee in
+  66914 Waldmohr bei 300 m"). Only a bare postal code or coordinates still get "not found".
+
 ## 1.5.1-sm.38
 
 - Chat that starts with a weather word is no command any more: "schnee endlich Schnee" in a channel was answered with

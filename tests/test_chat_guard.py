@@ -139,7 +139,47 @@ for name, kw in (("rain", "schnee"), ("wx", "wetter"), ("vorhersage", "vorhersag
     for text, dm in ((f"/{kw} Xyzhausen", False), (f"{kw} Xyzhausen", True), (f"{kw} 00000", False)):
         r = run(name, text, dm)
         check(len(r) == 1 and "nicht gefunden" in r[0], f"{text!r} dm={dm}: Antwort ({r})")
+check(run("rain", "Schnee in 66914 Waldmohr bei 300 m") == [], "Zahl im Satz ist keine PLZ-Abfrage -> still")
 check(run("wx", "wetter Xyzhausen 7d") == [], "wetter 7d: unbekannter Ort -> still")
+
+# ---- weather commands kept out of one channel ([X_Command] channels = the others): silent there, no channel hint
+for n in ("Rain", "Wx", "Gwx", "Vorhersage"):
+    if not cfg.has_section(f"{n}_Command"):
+        cfg.add_section(f"{n}_Command")
+    cfg.set(f"{n}_Command", "channels", "#wetter,#test")
+cm = CommandManager(bot)
+bot.command_manager = cm
+cm.monitor_channels = ["#saarland", "#wetter", "#test"]
+
+
+def reached(text, channel, dm=False):
+    """Commands whose execute() is reached, plus whatever is sent otherwise (hints)."""
+    got = []
+    for n, c in cm.commands.items():
+        async def ex(m, n=n):
+            got.append(n)
+            return True
+        c.execute = ex
+
+    async def send(*a, **k):
+        got.append(("sent", a[1:]))
+        return True
+    cm.send_response = cm.send_channel_message = cm.send_dm = send
+    m = msg(text, dm)
+    m.channel = None if dm else channel
+    m.sender_id = f"T{text}{channel}"   # no cooldown between the cases
+    for c in cm.commands.values():
+        c.can_execute_now = lambda m: True
+    got += [("kw", r) for _, r in cm.check_keywords(m) if r]
+    asyncio.run(cm.execute_commands(m))
+    return got
+
+
+for text, name in (("schnee Trier", "rain"), ("wetter Trier", "wx"), ("gwx Trier", "gwx"), ("vorhersage Trier", "vorhersage"),
+                   ("wetter", "wx"), ("/wetter Trier", "wx")):
+    for ch, dm, want in (("#saarland", False, []), ("#wetter", False, [name]), (None, True, [name])):
+        r = reached(text, ch, dm)
+        check(r == want, f"{text!r} in {ch or 'DM'}: {want} ({r})")
 
 print(f"\n{len(fails)} Fehler")
 sys.exit(1 if fails else 0)

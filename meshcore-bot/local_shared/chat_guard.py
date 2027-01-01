@@ -65,6 +65,6 @@ def is_chat(command, message) -> bool:
 
 def quiet_not_found(bot, message, place) -> bool:
     """True when "place not found" should stay unsaid."""
-    if message is None or re.search(r"\d", str(place or "")):
+    if message is None or re.fullmatch(r"[\d\s.,+-]+", str(place or "")):   # only a bare postal code or coordinates
         return False
     return not asked_on_purpose(bot, message)
