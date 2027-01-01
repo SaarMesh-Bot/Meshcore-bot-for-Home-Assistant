@@ -262,3 +262,6 @@ patch_zipcode_country.py
 
 # gwx: a bare place name prefers the bot country near the bot unless the worldwide hit is a major place - "Kirchdorf" was Slovakia (21-12-2026).
 patch_city_home_country.py
+
+# Chat that starts with a weather word ("schnee endlich Schnee") is no command; place not found without "/" -> silence (01-01-2027).
+patch_chat_guard.py

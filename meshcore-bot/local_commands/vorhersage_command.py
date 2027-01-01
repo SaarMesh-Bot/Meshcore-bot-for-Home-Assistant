@@ -104,6 +104,9 @@ class VorhersageCommand(BaseCommand):
             if place:
                 loc = await self._geocode(place)
                 if loc is None:
+                    from ..chat_guard import quiet_not_found
+                    if quiet_not_found(self.bot, message, place):
+                        return True
                     return await self.send_response(message, self.translate("commands.vorhersage.not_found", place=place))
                 name = (F.plz_name(place) or place) if F.is_plz(place) else place
             else:

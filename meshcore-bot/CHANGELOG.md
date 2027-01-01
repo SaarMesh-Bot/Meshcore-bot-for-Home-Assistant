@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.1-sm.38
+
+- Chat that starts with a weather word is no command any more: "schnee endlich Schnee" in a channel was answered with
+  "Ort 'endlich Schnee' in DE nicht gefunden". Without "/" in a channel, sentence words or only emoji after the keyword
+  are ignored (rain/schnee, wx/wetter, gwx, vorhersage, pv, luft, polarlicht, sonne, mond, zeit), and a place that is not
+  found gets no answer. With "/", with @[bot] or in a DM the bot answers as before; postal codes always get an answer.
+- Emoji after a place are ignored ("schnee Trier ⛄").
+
 ## 1.5.1-sm.37
 
 - Web viewer and sidebar (ingress) now use port 8091 instead of 8081. Under host networking 8081 collided with the

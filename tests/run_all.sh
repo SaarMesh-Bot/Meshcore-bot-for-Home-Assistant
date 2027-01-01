@@ -75,6 +75,7 @@ run "EU Analyzer observers (regions)" "$PY" "$HERE/test_analyzer_feed.py" "$SIM_
 run "Ping met meer info" "$PY" "$HERE/test_ping_info.py" "$SIM_TREE"
 run "Uitgeschakeld commando blijft stil" "$PY" "$HERE/test_disabled_silent.py" "$SIM_TREE"
 run "Wort repeater im Kanal ist kein Befehl" "$PY" "$HERE/test_repeater_word.py" "$SIM_TREE"
+run "Geplauder mit Wetterwort ist kein Befehl" "$PY" "$HERE/test_chat_guard.py" "$SIM_TREE"
 run "Begroeting en hint in de taal van de afzender" "$PY" "$HERE/test_sender_language.py" "$SIM_TREE"
 run "Begroeting via DM" "$PY" "$HERE/test_greeter_dm.py" "$SIM_TREE"
 run "path hash tip (1 byte -> 2 bytes)" "$PY" "$HERE/test_hash_hint.py" "$SIM_TREE"
