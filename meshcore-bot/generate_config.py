@@ -401,11 +401,15 @@ def build(opts: dict, data_dir: str) -> configparser.ConfigParser:
     cfg["DEWarn"] = {"enabled": "false", "channel": "#warnings", "states": "SL",
                      "districts": "10041,10042,10043,10044,10045,10046", "min_level": "2", "max_dwd": "6",
                      "all_clear": "true", "poll_seconds": "300", "dwd": "true"}
+    # DEWeather: DWD weather warnings in a channel of their own, districts with the same warning in one line
+    # (modules/de_weather.py). Off.
+    cfg["DEWeather"] = {"enabled": "false", "channel": "#warnings", "states": "SL", "regions": "", "min_level": "3",
+                        "ahead_hours": "12", "max_per_hour": "6", "poll_seconds": "300"}
     # PegelAlarm: flood stages of one gauge in a channel, only rises and an all-clear (modules/de_pegel.py). Off.
     cfg["PegelAlarm"] = {"enabled": "false", "channel": "#warnings", "station": "saar",
                          "thresholds": "280:Meldehöhe 1, 320:Warnstufe 1, 350:Meldehöhe 2, "
                                        "380:A620-Sperrung wahrscheinlich, 400:Meldehöhe 3, 750:Meldehöhe 4",
-                         "poll_seconds": "600"}
+                         "poll_seconds": "600", "prefix": ""}
     # odl command: the BfS stations in this box (lat_min,lon_min,lat_max,lon_max) and what to call the area.
     cfg["Odl_Command"] = {"bbox": "49.1,6.3,49.65,7.45", "area": "Saarland"}
     # pegel command: the gauges it knows (alias=source:id:label; ...) and the one without an alias.
@@ -512,7 +516,7 @@ STATE_FILE = "generated_keys.json"
 MOVED_SECTIONS = {"Notifications", "ContactCleanup", "RoomServer_Login", "HomeAssistantBridge",
                   "Webhook", "ChannelHint", "Greeter_Command", "HARepeater", "F1", "F1_Command", "Repeater_Command", "Heartbeat",
                   "AutoLanguage", "Reminders", "Community", "ChannelRadar", "NightMode", "GamesChannel", "BotNetwork", "InstallCount", "AutoChannels", "HASensors", "RepeaterWatch", "Setup", "FarmDaily", "ProblemLog", "Mailbox", "NameHunt", "ObserverFeed", "AnalyzerFeed",
-                  "CoreScopeTelemetry", "AckProbe", "ContactSync", "DEWarn", "PegelAlarm", "Pegel_Command", "Odl_Command", "HashHint", "StandIn", "Watchlist"}
+                  "CoreScopeTelemetry", "AckProbe", "ContactSync", "DEWarn", "DEWeather", "PegelAlarm", "Pegel_Command", "Odl_Command", "HashHint", "StandIn", "Watchlist"}
 # Never removed by the "generated last time but not now" cleanup: the moved sections, and the scheduled
 # messages (the dashboard's Schedule page owns them since 2.8.0; the old announcement option is gone).
 KEEP_SECTIONS = MOVED_SECTIONS | {"Scheduled_Messages"}

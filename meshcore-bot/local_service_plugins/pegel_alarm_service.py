@@ -33,6 +33,8 @@ class PegelAlarmService(BaseServicePlugin):
                     "400:Meldehöhe 3, 750:Meldehöhe 4",
          "help": "cm:label, comma-separated, e.g. 280:Meldehöhe 1, 350:Meldehöhe 2."},
         {"key": "poll_seconds", "label": "Check every (s)", "type": "int", "default": 600, "min": 300, "max": 3600},
+        {"key": "prefix", "label": "Text in front", "type": "str", "default": "",
+         "help": "Put in front of every message, e.g. [SL] in a channel for several regions. Empty = nothing."},
     ]
 
     def __init__(self, bot: Any):
@@ -53,6 +55,7 @@ class PegelAlarmService(BaseServicePlugin):
                 self.channels.append(n)
         self.channels = self.channels or ["#warnings"]
         self.channel = ", ".join(self.channels)
+        self.prefix = get("prefix")
         stations_txt = (cfg.get("Pegel_Command", "stations", fallback="") if cfg.has_section("Pegel_Command") else "")
         stations = parse_stations(stations_txt or DEFAULT_STATIONS) or parse_stations(DEFAULT_STATIONS)
         self.station = stations.get(norm(get("station", "saar"))) or next(iter(stations.values()))
@@ -144,6 +147,8 @@ class PegelAlarmService(BaseServicePlugin):
         cm = getattr(self.bot, "command_manager", None)
         if cm is None or not getattr(self.bot, "connected", False):
             return False
+        if self.prefix:
+            text = f"{self.prefix} {text}"
         ok = False
         for i, channel in enumerate(self.channels):
             if i:

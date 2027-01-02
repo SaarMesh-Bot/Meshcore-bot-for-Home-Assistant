@@ -5,7 +5,7 @@ key to share: the firmware derives it from the name. So when a hashtag channel t
 radio, this puts it in the first free slot, once, and the bot uses it at once.
 
 Which channels: the hashtag names in Bot > Channels to listen on ([Channels] monitor_channels), the games channel
-(GamesChannel card) and the F1 channel (F1 card), each only when its card is on. Private channels (no #) are never made:
+(GamesChannel card), the F1 channel (F1 card) and the weather channel (DEWeather card), each only when its card is on. Private channels (no #) are never made:
 they need their own key. Nothing is ever removed or overwritten.
 
 Safe against a busy radio: upstream's channel scan counts a timeout as an empty slot, so a missing channel may just be
@@ -37,6 +37,8 @@ def wanted_channels(bot: Any) -> list:
         names += _names(cfg.get("GamesChannel", "channel", fallback=""))
     if _on(cfg, "F1"):
         names += _names(cfg.get("F1", "channel", fallback="#f1"))
+    if _on(cfg, "DEWeather"):   # only sent to: the bot does not listen for commands there
+        names += _names(cfg.get("DEWeather", "channel", fallback=""))
     try:   # channels asked for on the radar page ('Add to radio')
         from .channel_radar import add_to_radio_requests
         names += add_to_radio_requests(bot.db_manager)

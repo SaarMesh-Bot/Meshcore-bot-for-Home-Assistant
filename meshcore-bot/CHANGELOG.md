@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.1-sm.40
+
+- New card **DEWeather**: DWD weather warnings in a channel of their own (SaarMesh: #saarwarn), next to DEWarn, which
+  keeps civil protection. Districts with the same warning share one line, with the state in front; filter on districts
+  per state; default from "markant" (orange). Posted once, again only on a higher level or when a warning outlasts its
+  announced end. Hourly limit, not for red and extreme. Off by default.
+- AutoChannels makes the DEWeather channel on the radio; the bot does not listen for commands there.
+- PegelAlarm: optional text in front of every message, e.g. [SL].
+
 ## 1.5.1-sm.39
 
 - Place not found without "/" in a channel: a number somewhere in the sentence no longer makes the bot answer ("Schnee in

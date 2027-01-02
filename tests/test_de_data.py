@@ -275,6 +275,10 @@ async def main():
     check(await p.tick(now=ts, reading=r(275)) == 0, "knapp unter der ersten Schwelle: noch keine Entwarnung")
     n = await p.tick(now=ts, reading=r(265, -20))
     check(n == 1 and ps[-1][1].startswith("✅ Entwarnung Pegel Saar"), f"Entwarnung mit Abstand: {ps[-1]}")
+    pp = make_bot(PegelAlarm={"enabled": "true", "channel": "#saarwarn", "prefix": "[SL]"})
+    await PS.PegelAlarmService(pp).tick(now=ts, reading=r(385, 12))
+    check(pp.command_manager.sent[0][1].startswith("[SL] 🚨 Pegel") and len(pp.command_manager.sent[0][1].encode()) <= 130,
+          f"Pegel mit Kürzel: {pp.command_manager.sent}")
     check(await p.tick(now=ts, reading={"value_cm": 900, "time": NOW - timedelta(hours=8), "trend_cm": None}) == 0,
           "veralteter Messwert löst nichts aus")
 
